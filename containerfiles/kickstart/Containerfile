@@ -1,0 +1,10 @@
+FROM registry.access.redhat.com/ubi9/ubi
+
+RUN dnf -y install httpd && \
+    dnf clean all
+
+COPY config/kickstart /var/www/html/kickstart
+
+EXPOSE 80
+
+CMD ["/usr/sbin/httpd", "-DFOREGROUND"]

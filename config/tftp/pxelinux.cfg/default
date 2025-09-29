@@ -1,0 +1,9 @@
+DEFAULT menu.c32
+PROMPT 0
+TIMEOUT 50
+ONTIMEOUT rhel9
+
+LABEL rhel9
+  MENU LABEL Install RHEL 9 via Kickstart
+  KERNEL vmlinuz
+  APPEND initrd=initrd.img inst.ks=http://192.168.100.30/kickstart/rhel9.ks inst.stage2=http://192.168.100.30/kickstart/rhel9

@@ -1,0 +1,10 @@
+FROM registry.access.redhat.com/ubi9/ubi
+
+RUN dnf -y install dhcp-server iproute && \
+    dnf clean all
+
+COPY config/dhcp/dhcpd.conf /etc/dhcp/dhcpd.conf
+
+EXPOSE 67/udp
+
+CMD ["/usr/sbin/dhcpd", "-f", "-cf", "/etc/dhcp/dhcpd.conf"]
