@@ -1,0 +1,80 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: registry.access.redhat.com/ubi9/postgresql-15
+    environment:
+      POSTGRESQL_USER: ddtks
+      POSTGRESQL_PASSWORD: ddtks
+      POSTGRESQL_DATABASE: ddtks
+    volumes:
+      - postgres-data:/var/lib/pgsql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "ddtks"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  django:
+    build:
+      context: ..
+      dockerfile: containerfiles/django/Containerfile
+    command: ["/opt/ddtks/manage.py", "runserver", "0.0.0.0:8000"]
+    environment:
+      DJANGO_SETTINGS_MODULE: ddtks_manager.settings
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ddtks
+      POSTGRES_USER: ddtks
+      POSTGRES_PASSWORD: ddtks
+    volumes:
+      - ../src:/opt/ddtks:Z
+      - ../config:/opt/config:Z
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  dhcp:
+    build:
+      context: ..
+      dockerfile: containerfiles/dhcp/Containerfile
+    volumes:
+      - ../config/dhcp/dhcpd.conf:/etc/dhcp/dhcpd.conf:Z
+      - dhcp-leases:/var/lib/dhcpd:Z
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+
+  dns:
+    build:
+      context: ..
+      dockerfile: containerfiles/dns/Containerfile
+    volumes:
+      - ../config/dns/named.conf:/etc/named.conf:Z
+      - ../config/dns/zones:/var/named/zones:Z
+    network_mode: host
+    cap_add:
+      - NET_BIND_SERVICE
+
+  tftp:
+    build:
+      context: ..
+      dockerfile: containerfiles/tftp/Containerfile
+    volumes:
+      - ../config/tftp:/var/lib/tftpboot:Z
+    network_mode: host
+    cap_add:
+      - NET_BIND_SERVICE
+
+  kickstart:
+    build:
+      context: ..
+      dockerfile: containerfiles/kickstart/Containerfile
+    volumes:
+      - ../config/kickstart:/var/www/html/kickstart:Z
+    network_mode: host
+    cap_add:
+      - NET_BIND_SERVICE
+
+volumes:
+  postgres-data:
+  dhcp-leases:

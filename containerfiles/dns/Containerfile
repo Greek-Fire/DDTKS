@@ -1,0 +1,12 @@
+FROM registry.access.redhat.com/ubi9/ubi
+
+RUN dnf -y install bind bind-utils && \
+    dnf clean all
+
+COPY config/dns/named.conf /etc/named.conf
+COPY config/dns/zones /var/named/zones
+
+EXPOSE 53/tcp
+EXPOSE 53/udp
+
+CMD ["/usr/sbin/named", "-f", "-c", "/etc/named.conf"]

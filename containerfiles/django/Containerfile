@@ -1,0 +1,15 @@
+FROM registry.access.redhat.com/ubi9/python-311
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /opt/ddtks
+
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
+
+COPY src /opt/ddtks
+
+EXPOSE 8000
+
+CMD ["/opt/ddtks/manage.py", "runserver", "0.0.0.0:8000"]
